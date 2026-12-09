@@ -1384,4 +1384,19 @@ if (TRUE)
     target_sources(core PRIVATE hle/service/ssl/ssl_backend_openssl.cpp)
 endif()
 
+if (ENABLE_ORE)
+    # libsmelt, a Rust staticlib built for the host, so linux only for now: the
+    # libraries after it are libstd's, from rustc --print native-static-libs.
+    # PUBLIC: the frontends list .ore files under HAVE_ORE
+    if (NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        message(FATAL_ERROR "ENABLE_ORE is wired for linux only; the other platforms need libsmelt's native-static-libs for their own libc")
+    endif()
+    target_sources(core PRIVATE
+        file_sys/vfs/vfs_ore.cpp
+        file_sys/vfs/vfs_ore.h)
+    target_compile_definitions(core PUBLIC HAVE_ORE)
+    target_include_directories(core PRIVATE "${SMELT_DIR}/include")
+    target_link_libraries(core PRIVATE "${SMELT_DIR}/target/release/libsmelt.a" pthread dl m rt util)
+endif()
+
 create_target_directory_groups(core)

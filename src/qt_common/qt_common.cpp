@@ -57,7 +57,11 @@ std::unique_ptr<EmuThread> emu_thread = nullptr;
 const QStringList supported_file_extensions = {QStringLiteral("nro"), QStringLiteral("nso"),
                                                QStringLiteral("nca"), QStringLiteral("xci"),
                                                QStringLiteral("xcz"), QStringLiteral("nsp"),
-                                               QStringLiteral("nsz"), QStringLiteral("kip")};
+                                               QStringLiteral("nsz"), QStringLiteral("kip"),
+#ifdef HAVE_ORE
+                                               QStringLiteral("ore"),
+#endif
+};
 
 Core::Frontend::WindowSystemType GetWindowSystemType() {
     // Determine WSI type based on Qt platform.

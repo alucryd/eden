@@ -15,6 +15,10 @@
 #include "common/logging.h"
 #include "core/file_sys/vfs/vfs.h"
 #include "core/file_sys/vfs/vfs_real.h"
+#ifdef HAVE_ORE
+#include "common/string_util.h"
+#include "core/file_sys/vfs/vfs_ore.h"
+#endif
 
 // For FileTimeStampRaw
 #include <sys/stat.h>
@@ -109,7 +113,15 @@ VirtualFile RealVfsFilesystem::OpenFileFromEntry(std::string_view path_, std::op
     auto reference = std::make_unique<FileReference>();
     this->InsertReferenceIntoListLocked(*reference);
 
-    auto file = std::make_shared<RealVfsFile>(*this, std::move(reference), path, perms, size, std::move(parent_path));
+    VirtualFile file = std::make_shared<RealVfsFile>(*this, std::move(reference), path, perms, size, std::move(parent_path));
+#ifdef HAVE_ORE
+    // An ORE reads as the game it holds
+    if (Common::ToLower(std::string(FS::GetExtensionFromFilename(path))) == "ore") {
+        if (auto ore = OreVfsFile::Open(file, path)) {
+            file = std::move(ore);
+        }
+    }
+#endif
     cache[path] = file;
 
     return file;

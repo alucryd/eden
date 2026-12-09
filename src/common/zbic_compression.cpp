@@ -10,6 +10,9 @@
 #define ZSTDLIB_HIDDEN static
 #define ZSTDERRORLIB_VISIBLE static
 #define ZSTDERRORLIB_HIDDEN static
+// The dictionary builder too, so that no zstd symbol leaks to clash with another zstd linked in
+#define ZDICTLIB_VISIBLE static
+#define ZDICTLIB_HIDDEN static
 #undef ZSTD_MULTITHREAD
 
 #if defined(__ANDROID__)
