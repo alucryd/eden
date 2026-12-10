@@ -385,7 +385,7 @@ void GameListWorker::ScanFileSystem(ScanTarget target, const std::string& dir_pa
                 std::vector<u64> program_ids;
                 loader->ReadProgramIds(program_ids);
 
-                const auto addEntry = [this, physical_name,
+                const auto addEntry = [this, physical_name, file,
                                        parent_dir](std::unique_ptr<Loader::AppLoader>& app_loader,
                                                    const u64 id) {
                     std::vector<u8> icon;
@@ -398,7 +398,8 @@ void GameListWorker::ScanFileSystem(ScanTarget target, const std::string& dir_pa
                                                       system.GetContentProvider()};
 
                     auto entry = MakeGameListEntry(
-                        physical_name, name, Common::FS::GetSize(physical_name), icon, *app_loader,
+                        // The VFS size, an ORE's being the game it holds, not its thin file
+                        physical_name, name, file->GetSize(), icon, *app_loader,
                         id, play_time_manager, patch);
 
                     RecordEvent([=](GameListModel* model) { model->AddEntry(entry, parent_dir); });
